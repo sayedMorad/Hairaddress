@@ -1,0 +1,165 @@
+using System;
+using System.Windows.Forms;
+using HairDresser.Classes;
+using HairDresser.Services;
+
+namespace HairDresser.UC
+{
+    public partial class AddWorker : UserControl
+    {
+        private readonly WorkerService _workerService;
+        private Worker _worker;
+
+        public AddWorker()
+        {
+            InitializeComponent();
+            _workerService = new WorkerService();
+        }
+
+        public int ID { get; set; }
+        public bool IsNew { get; set; }
+
+        private void AddWorker_Load(object sender, EventArgs e)
+        {
+            FillNationalityComboBox();
+            if (IsNew)
+            {
+                btn_Delete.Enabled = false;
+                _worker = new Worker();
+            }
+            else
+            {
+                btn_Delete.Enabled = true;
+                txtID.Text = ID.ToString();
+                LoadWorkerData();
+            }
+        }
+
+        private void LoadWorkerData()
+        {
+            _worker = _workerService.GetWorkerById(ID);
+            if (_worker != null)
+            {
+                txtName.Text = _worker.Name;
+                txtJob.Text = _worker.Job;
+                txtCivilID.Text = _worker.CivilID;
+                txtCardBank.Text = _worker.BankNo;
+                txtPassport.Text = _worker.Passport;
+                txtPhone.Text = _worker.Phone;
+                txtSalary.Text = _worker.Salary.ToString();
+                txtBankSalary.Text = _worker.BankSalary.ToString();
+                comboBox1.SelectedValue = _worker.Nationalty;
+            }
+            else
+            {
+                MessageBox.Show("Worker not found.");
+            }
+        }
+
+        private void FillNationalityComboBox()
+        {
+            comboBox1.DataSource = _workerService.GetNationalities();
+            comboBox1.DisplayMember = "Nationality";
+            comboBox1.ValueMember = "Code";
+        }
+
+        private void txtPhone_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            e.Handled = !char.IsDigit(e.KeyChar) && e.KeyChar != (char)Keys.Back;
+        }
+
+        private void txtCivilID_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            e.Handled = !char.IsDigit(e.KeyChar) && e.KeyChar != (char)Keys.Back;
+        }
+
+        private void txtBankSalary_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            char decimalSeparator = System.Globalization.CultureInfo.CurrentCulture.NumberFormat.CurrencyDecimalSeparator[0];
+            e.Handled = !char.IsDigit(e.KeyChar) && e.KeyChar != (char)Keys.Back && e.KeyChar != decimalSeparator;
+        }
+
+        private void txtSalary_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            char decimalSeparator = System.Globalization.CultureInfo.CurrentCulture.NumberFormat.CurrencyDecimalSeparator[0];
+            e.Handled = !char.IsDigit(e.KeyChar) && e.KeyChar != (char)Keys.Back && e.KeyChar != decimalSeparator;
+        }
+
+        private async void btn_Save_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                PopulateWorkerFromInput();
+
+                if (IsNew)
+                {
+                    if (await _workerService.AddWorkerAsync(_worker))
+                    {
+                        ClearInputs();
+                        MessageBox.Show("Worker added successfully.");
+                        this.Dispose();
+                    }
+                }
+                else
+                {
+                    if (await _workerService.UpdateWorkerAsync(_worker))
+                    {
+                        ClearInputs();
+                        MessageBox.Show("Worker updated successfully.");
+                        this.Dispose();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log exception (consider using a logging framework)
+                MessageBox.Show($"An error occurred: {ex.Message}");
+            }
+        }
+
+        private void PopulateWorkerFromInput()
+        {
+            _worker.Name = txtName.Text;
+            _worker.Phone = txtPhone.Text;
+            _worker.Passport = txtPassport.Text;
+            _worker.Salary = decimal.TryParse(txtSalary.Text, out var salary) ? salary : 0;
+            _worker.BankSalary = decimal.TryParse(txtBankSalary.Text, out var bankSalary) ? bankSalary : 0;
+            _worker.Job = txtJob.Text;
+            _worker.CivilID = txtCivilID.Text;
+            _worker.BankNo = txtCardBank.Text;
+            _worker.Nationalty = Convert.ToInt32(comboBox1.SelectedValue);
+        }
+
+        private void ClearInputs()
+        {
+            txtID.Clear();
+            txtName.Clear();
+            txtPhone.Clear();
+            txtPassport.Clear();
+            txtSalary.Clear();
+            txtBankSalary.Clear();
+            txtCivilID.Clear();
+            txtJob.Clear();
+            txtCardBank.Clear();
+            comboBox1.SelectedIndex = -1;
+        }
+
+        private async void btn_Delete_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (await _workerService.DeleteWorkerAsync(ID))
+                {
+                    MessageBox.Show("Worker deleted successfully.");
+                    ClearInputs();
+                    this.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log exception
+                MessageBox.Show($"An error occurred: {ex.Message}");
+            }
+        }
+    }
+}

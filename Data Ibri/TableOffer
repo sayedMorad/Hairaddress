@@ -1,0 +1,35 @@
+USE [HairDresserDB]
+GO
+
+/****** Object:  Table [dbo].[tblOffersProperties]    Script Date: 12/20/2020 4:11:38 PM ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TABLE [dbo].[tblOffersProperties](
+	[Of_ID] [int] NOT NULL,
+	[Of_CountService] [int] NULL,
+	[Of_ValueOffer] [decimal](18, 3) NULL,
+	[Of_IsActive] [bit] NULL,
+	[Of_PeriodOffer] [int] NULL,
+	[Of_createBy] [int] NULL,
+	[Of_CreateDate] [datetime] NULL,
+ CONSTRAINT [PK_tblOffersProperties] PRIMARY KEY CLUSTERED 
+(
+	[Of_ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+
+ALTER TABLE [dbo].[tblOffersProperties] ADD  CONSTRAINT [DF_tblOffersProperties_Of_CreateDate]  DEFAULT (getdate()) FOR [Of_CreateDate]
+GO
+
+
+CREATE TABLE [dbo].[tblOfferDetails](
+	[DOF_Id] [int] NOT NULL,
+	[DOf_CategoryId] [int] NULL,
+	[DOf_ServicesID] [int] NULL
+) ON [PRIMARY]
+GO

@@ -1,0 +1,194 @@
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Globalization;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using HairDresser.Classes;
+using HairDresser.Services;
+
+namespace HairDresser.UC
+{
+    public partial class ExpGrid : UserControl, ILoadable
+    {
+        [Flags]
+        public enum TargetName
+        {
+            Revenue = 1,
+            Project = 2,
+            Purchases = 3,
+            Expenses = 4,
+            Customer = 5,
+            Worker = 6,
+            OperatingMaterial = 7,
+            TaskWorker = 8
+        };
+
+        public event EventHandler AddClick;
+        public event EventHandler UpdateClick;
+
+        public DataTable LoadData { get; private set; }
+        private DataView dataView;
+        private readonly Purcheres _purchases = new Purcheres();
+        private readonly WorkerService _workerService = new WorkerService(User.CurrentSqlConn);
+
+        public ExpGrid()
+        {
+            InitializeComponent();
+            filter1.FilterTextChanged += Filter1_FilterTextChanged;
+        }
+
+        private void Filter1_FilterTextChanged(object sender, EventArgs e)
+        {
+            if (LoadData == null) return;
+
+            string filterExpression = BuildFilterExpression();
+            dataView = new DataView(LoadData) { RowFilter = filterExpression };
+            dgv_Data.DataSource = dataView;
+        }
+
+        public void SetLoadData(DataTable dataTable)
+        {
+            LoadData = dataTable ?? throw new ArgumentNullException(nameof(dataTable), "DataTable cannot be null.");
+            dgv_Data.DataSource = LoadData;
+        }
+
+        public TargetName FormName { get; set; }
+
+        public Filter FilterText => filter1;
+
+        public async Task LoadRequestedDataAsync()
+        {
+            try
+            {
+                LoadData = await Task.Run(() => GetDataByFormName());
+                dgv_Data.Invoke((MethodInvoker)(() => dgv_Data.DataSource = LoadData));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private DataTable GetDataByFormName()
+        {
+            return FormName switch
+            {
+                TargetName.Purchases => _purchases.GetAll(),
+                TargetName.Expenses => new Expenses { LocalCon = User.CurrentSqlConn }.GetAll(),
+                TargetName.Customer => new Customer().GetAll(),
+                TargetName.Worker => _workerService.GetAllWorkers(),
+                TargetName.OperatingMaterial => _purchases.GetOperatingMaterial(),
+                TargetName.TaskWorker => _workerService.GetAllTasks(),
+                _ => throw new InvalidOperationException("Invalid FormName")
+            };
+        }
+
+        private string BuildFilterExpression()
+        {
+            if (string.IsNullOrWhiteSpace(filter1.Text) || filter1.Text == filter1.EmptyStringText)
+            {
+                return string.Empty;
+            }
+
+            var filterConditions = LoadData.Columns.Cast<DataColumn>()
+                .Select(GetFilterCondition)
+                .Where(condition => !string.IsNullOrEmpty(condition))
+                .ToList();
+
+            return string.Join(" OR ", filterConditions);
+        }
+
+        private string GetFilterCondition(DataColumn column)
+        {
+            string columnName = column.ColumnName;
+            string filterText = filter1.Text;
+
+            return column.DataType switch
+            {
+                Type stringType when stringType == typeof(string) => $"[{columnName}] LIKE '{filterText}%'",
+                Type dateTimeType when dateTimeType == typeof(DateTime) && DateTime.TryParse(filterText, out DateTime date) =>
+                    $"[{columnName}] >= '{date.ToShortDateString()}' AND [{columnName}] < '{date.AddDays(1).ToShortDateString()}'",
+                Type intType when intType == typeof(int) || intType == typeof(long) && long.TryParse(filterText, out long value) =>
+                    $"[{columnName}] = {value}",
+                _ => null
+            };
+        }
+
+        private void dgv_Data_DoubleClick(object sender, EventArgs e)
+        {
+            if (dgv_Data.CurrentRow == null) return;
+
+            var idCell = dgv_Data.CurrentRow.Cells["الكود"];
+            if (idCell == null || idCell.Value == null) return;
+
+            if (!int.TryParse(idCell.Value.ToString(), out int workerId))
+            {
+                MessageBox.Show("Invalid ID");
+                return;
+            }
+
+            switch (FormName)
+            {
+                case TargetName.Worker:
+                    OpenWorkerDetails(workerId);
+                    break;
+                case TargetName.TaskWorker:
+                    OpenTaskWorkerDetails();
+                    break;
+            }
+        }
+
+        private void OpenWorkerDetails(int workerId)
+        {
+            var addWorkerControl = new AddWorker
+            {
+                IsNew = false,
+                ID = workerId,
+                Dock = DockStyle.Fill,
+                Visible = true
+            };
+
+            try
+            {
+                addWorkerControl.LoadWorkerDetails(workerId);
+                TaskWorker.GetTaskWorker.clearPanel();
+                TaskWorker.GetTaskWorker.pnlMainSource.Controls.Add(addWorkerControl);
+                addWorkerControl.BringToFront();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void OpenTaskWorkerDetails()
+        {
+            var updateTaskWorkerForm = new FrmUpdateTaskWorker();
+            if (int.TryParse(dgv_Data.CurrentRow.Cells["الكود"].Value.ToString(), out int workerId))
+            {
+                updateTaskWorkerForm.WorkerID = workerId;
+            }
+            if (int.TryParse(dgv_Data.CurrentRow.Cells[0].Value.ToString(), out int orderDetailsId))
+            {
+                updateTaskWorkerForm.OrderDetailsID = orderDetailsId;
+            }
+            updateTaskWorkerForm.lblQty.Text = dgv_Data.CurrentRow.Cells[2].Value.ToString();
+            updateTaskWorkerForm.ShowDialog();
+            RefreshData();
+        }
+
+        public async void RefreshData()
+        {
+            try
+            {
+                await LoadRequestedDataAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"An error occurred while refreshing data: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+    }
+}

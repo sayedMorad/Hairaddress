@@ -1,0 +1,339 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Drawing;
+using System.Data;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Windows.Forms;
+using HairDresser.Classes;
+using UserControls;
+using HairDresser.FRMs;
+using System.Threading.Tasks;
+using HairDresser.Services;
+//using Microsoft.Office.Interop.Excel;
+
+namespace HairDresser.UC
+{
+    public partial class ExpGrid : UserControl, ILoadable
+    {
+        [Flags]
+        public enum TargetName
+        {
+            Revenue = 1,
+            Project = 2,
+            Purchases = 3,
+            Expenses = 4,
+            Customer = 5,
+            Worker=6,
+            OperatingMaterial = 7,
+            TaskWorker =8
+        };
+
+        public event EventHandler AddClick;
+        public event EventHandler UpdateClick;
+
+        public DataTable LoadData { get; private set; }
+        private DataView dataView;
+        private Purcheres purchases = new Purcheres();
+        private WorkerService workerService = new WorkerService(User.CurrentSqlConn);
+        public ExpGrid()
+        {
+            InitializeComponent();
+            //filter1.FilterTextChanged += new System.EventHandler(BoxFilter_FilterTextChanged);
+            filter1.FilterTextChanged += Filter1_FilterTextChanged;
+        }
+        private void Filter1_FilterTextChanged(object sender, EventArgs e)
+        {
+            if (LoadData == null) return; // Ensure LoadData is not null
+
+            string filterExpression = BuildFilterExpression();
+            dataView = new DataView(LoadData) { RowFilter = filterExpression };
+            dgv_Data.DataSource = dataView;
+        }
+        public void SetLoadData(DataTable dataTable)
+        {
+            if (dataTable == null)
+            {
+                throw new ArgumentNullException(nameof(dataTable), "DataTable cannot be null.");
+            }
+            LoadData = dataTable;
+            dgv_Data.DataSource = LoadData; // Update the DataGridView
+        }
+
+        public TargetName FormName { get; set; }
+
+        public Filter FilterText => filter1;
+        //{
+
+        //    get { return filter1; }
+
+        //}
+        public async Task LoadRequestedDataAsync()
+        {
+            //try
+            //{
+            //    // LoadData = await Task.Run(() => GetDataByFormName());
+            //    GetDataByFormName();
+            //    dgv_Data.Invoke((MethodInvoker)(() => dgv_Data.DataSource = LoadData));
+            //}
+            //catch (Exception ex)
+            //{
+            //    MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            //}
+            try
+            {
+                // استدعاء الدالة لتحميل البيانات بشكل غير متزامن
+                LoadData = await Task.Run(() => GetDataByFormName());
+                dgv_Data.Invoke((MethodInvoker)(() => dgv_Data.DataSource = LoadData));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
+        }
+
+        private  DataTable GetDataByFormName()
+        {
+            
+            switch (FormName)
+            {
+
+               
+                case TargetName.Purchases:
+                    
+                    LoadData =  purchases.GetAll();
+                    break;
+                case TargetName.Expenses:
+                  
+                    var expenses = new Expenses { LocalCon = User.CurrentSqlConn };
+                    LoadData =  expenses.GetAll();
+                    break;
+                case TargetName.Customer:
+                    
+                    var customer = new Customer();
+                    LoadData = customer.GetAll();
+                    break;
+                case TargetName.Worker:
+
+                    LoadData =  workerService.GetAllWorkers();
+                    break;
+                case TargetName.OperatingMaterial:
+                    
+                    LoadData= purchases.GetOperatingMaterial();
+                    break;
+                case TargetName.TaskWorker:
+                 
+                    //var taskWorker = new WorkerService(User.CurrentSqlConn);
+                    LoadData =  workerService.GetAllTasks();
+                    break;
+                default:
+                    throw new InvalidOperationException("Invalid FormName");    
+
+
+                    
+            }
+            return LoadData;
+           
+
+        }
+        private void BoxFilter_FilterTextChanged(object sender, EventArgs e)
+        {
+            if (LoadData == null) return;
+
+            string filterExpression = BuildFilterExpression();
+            dataView = new DataView(LoadData) { RowFilter = filterExpression };
+            dgv_Data.DataSource = dataView;
+
+            //if (LoadData == null) return;
+            //throw new NotImplementedException();
+
+            //string Field = "";
+            //if ((filter1.Text == string.Empty) || (filter1.Text == filter1.EmptyStringText))
+            //{
+            //    Field = string.Empty;
+            //    dgv_Data.DataSource = LoadData;
+
+            //    return;
+            //}
+            //dataView = new DataView(LoadData);
+            //int i = 0;
+
+            //string sColumn = "";
+
+            //for (i = 0; i < LoadData.Columns.Count; i++)
+            //{
+            //    if (Field.Trim() != "") Field = Field + " OR ";
+
+
+            //    switch (LoadData.Columns[i].DataType.ToString())
+            //    {
+            //        case "System.String":
+            //            sColumn = string.Format("[{0}] like '{1}%' ", LoadData.Columns[i].ColumnName, filter1.Text);
+            //            break;
+            //        case "System.DateTime":
+            //            DateTime date;
+            //            bool Ret = DateTime.TryParse(filter1.Text, out date);
+            //            if (Ret)
+            //                sColumn = string.Format("[{0}] >= '{1}' and [{0}] <'{2}' ", LoadData.Columns[i].ColumnName, date.ToShortDateString(), date.AddDays(1).ToShortDateString());
+            //            break;
+            //        case "System.Byte":
+            //        case "System.Int16":
+            //        case "System.Int32":
+            //        case "System.Int64":
+            //            Int64 value = -1;
+            //            bool ret = Int64.TryParse(filter1.Text, out value);
+            //            if (ret)
+            //                sColumn = string.Format("[{0}] = {1}", LoadData.Columns[i].ColumnName, value);
+            //            break;
+
+
+            //    }
+
+
+            //    Field = string.Format("{0} {1} ", Field, sColumn);
+
+            //}
+
+            //dataView.RowFilter = Field;
+            //dgv_Data.DataSource = dataView;
+
+        }
+        private string BuildFilterExpression()
+        {
+            if (string.IsNullOrWhiteSpace(filter1.Text) || filter1.Text == filter1.EmptyStringText)
+            {
+                return string.Empty;
+            }
+
+            var filterConditions = new List<string>();
+            foreach (DataColumn column in LoadData.Columns)
+            {
+                string condition = GetFilterCondition(column);
+                if (!string.IsNullOrEmpty(condition))
+                {
+                    filterConditions.Add(condition);
+                }
+            }
+
+            return string.Join(" OR ", filterConditions);
+        }
+        private string GetFilterCondition(DataColumn column)
+        {
+            string columnName = column.ColumnName;
+            string filterText = filter1.Text;
+
+            switch (column.DataType)
+            {
+                case Type stringType when stringType == typeof(string):
+                    return $"[{columnName}] LIKE '{filterText}%'";
+                case Type dateTimeType when dateTimeType == typeof(DateTime):
+                    if (DateTime.TryParse(filterText, out DateTime date))
+                    {
+                        return $"[{columnName}] >= '{date.ToShortDateString()}' AND [{columnName}] < '{date.AddDays(1).ToShortDateString()}'";
+                    }
+                    break;
+                case Type intType when intType == typeof(int) || intType == typeof(long):
+                    if (long.TryParse(filterText, out long value))
+                    {
+                        return $"[{columnName}] = {value}";
+                    }
+                    break;
+            }
+
+            return null;
+        }
+
+        private void dgv_Data_DoubleClick(object sender, EventArgs e)
+        {
+            if (dgv_Data.CurrentRow == null) return;
+            var idCell = dgv_Data.CurrentRow.Cells["الكود"];
+            if (idCell == null || idCell.Value == null) return;
+            int workerId;
+            if (!int.TryParse(idCell.Value.ToString(), out workerId))
+            {
+                MessageBox.Show("Invalid ID");
+                return;
+            }
+            switch (FormName)
+            {
+                case TargetName.Worker:
+                  
+                    OpenWorkerDetails(workerId);
+                    break;
+                case TargetName.TaskWorker:
+                   
+                    OpenTaskWorkerDetails();
+                    break;
+
+            }
+        }
+        private void OpenWorkerDetails(int workerId)
+        {
+            // هنا يجب أن تقوم بفتح الـ UserControl الخاص بـ AddWorker
+            // وتعبئته بالبيانات بناءً على workerId
+            var addWorkerControl = new AddWorker
+            {
+                IsNew = false,
+                ID = workerId,
+                Dock = DockStyle.Fill,
+                Visible = true
+            };
+            try
+            {
+                
+                //TaskWorker.GetTaskWorker.clearPanel();
+                //TaskWorker.GetTaskWorker.pnlMainSource.Controls.Add(addWorkerControl);
+                //addWorkerControl.Dock = DockStyle.Fill;
+                //addWorkerControl.BringToFront();
+                //addWorkerControl.Visible = true;
+                // افترض أن لديك طريقة لتحميل البيانات في AddWorker
+                addWorkerControl.LoadWorkerDetails(workerId);
+
+                // إضافة الـ UserControl إلى الفورم أو البانل المناسب
+                TaskWorker.GetTaskWorker.clearPanel();
+                TaskWorker.GetTaskWorker.pnlMainSource.Controls.Add(addWorkerControl);
+                addWorkerControl.BringToFront();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void OpenTaskWorkerDetails()
+        {
+            var updateTaskWorkerForm = new FrmUpdateTaskWorker();
+            if (int.TryParse(dgv_Data.CurrentRow.Cells["الكود"].Value.ToString(), out int workerId))
+            {
+                updateTaskWorkerForm.WorkerID = workerId;
+            }
+            if (int.TryParse(dgv_Data.CurrentRow.Cells[0].Value.ToString(), out int orderDetailsId))
+            {
+                updateTaskWorkerForm.OrderDetailsID = orderDetailsId;
+            }
+            updateTaskWorkerForm.lblQty.Text = dgv_Data.CurrentRow.Cells[2].Value.ToString();
+            updateTaskWorkerForm.ShowDialog();
+            RefreshData();
+        }
+        public  void RefreshData()
+        {
+            // imgLoading.Visible = true;
+            //Thread th = new Thread(LoadRequestedData);
+            //th.Start(this);
+            try
+            {
+                // imgLoading.Visible = true;
+                 LoadRequestedDataAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"An error occurred while refreshing data: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
+        }
+
+    }
+}

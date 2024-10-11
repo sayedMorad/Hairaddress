@@ -1,0 +1,142 @@
+ using HairDresser.UC;
+using System;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace HairDresser.FRMs
+{
+    public partial class FrmPurchasersAllTask : Form
+    {
+        private static FrmPurchasersAllTask _instance;
+
+        public static FrmPurchasersAllTask Instance
+        {
+            get
+            {
+                if (_instance == null)
+                {
+                    _instance = new FrmPurchasersAllTask();
+                    _instance.FormClosed += FrmPurchasersAllTask_FormClosed;
+                }
+                return _instance;
+            }
+        }
+
+        private static void FrmPurchasersAllTask_FormClosed(object sender, FormClosedEventArgs e)
+        {
+            _instance = null;
+        }
+
+        public FrmPurchasersAllTask()
+        {
+            InitializeComponent();
+            if (_instance == null)
+                _instance = this;
+        }
+
+        private void ButtonClose_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+
+        private async void ButtonShowLibrary_Click(object sender, EventArgs e)
+        {
+            using (var frmLibrary = new FrmPurchaserAppLibrary())
+            {
+                frmLibrary.ShowDialog();
+            }
+            await LoadAllPurchasesAsync();
+        }
+
+        private async void FrmPurchasersAllTask_Load(object sender, EventArgs e)
+        {
+            await LoadAllPurchasesAsync();
+        }
+
+        private async Task LoadAllPurchasesAsync()
+        {
+            var ucAll = CreateExpGrid(ExpGrid.TargetName.Purchases);
+            await Task.Run(() => ucAll.LoadRequestedData(this));
+        }
+
+        private ExpGrid CreateExpGrid(ExpGrid.TargetName targetName)
+        {
+            var ucAll = new ExpGrid
+            {
+                FormName = targetName,
+                Dock = DockStyle.Fill,
+                Visible = true
+            };
+            pnlMain.Controls.Add(ucAll);
+            ucAll.BringToFront();
+            return ucAll;
+        }
+
+        private async void ButtonAddSupplier_Click(object sender, EventArgs e)
+        {
+            await LoadAddSuppliersAsync();
+        }
+
+        private async Task LoadAddSuppliersAsync()
+        {
+            var ucAll = new AddSuppliers
+            {
+                Dock = DockStyle.Fill,
+                Visible = true
+            };
+            pnlMain.Controls.Add(ucAll);
+            ucAll.BringToFront();
+        }
+
+        private async void ButtonOperatingMaterial_Click(object sender, EventArgs e)
+        {
+            await LoadOperatingMaterialAsync();
+        }
+
+        private async Task LoadOperatingMaterialAsync()
+        {
+            var ucAll = CreateExpGrid(ExpGrid.TargetName.OperatingMaterial);
+            await Task.Run(() => ucAll.LoadRequestedData(this));
+        }
+
+        private async void ButtonWithdrawOM_Click(object sender, EventArgs e)
+        {
+            await LoadWithdrawOMAsync();
+        }
+
+        private async Task LoadWithdrawOMAsync()
+        {
+            var ucAll = new AddWithdrawOM
+            {
+                Dock = DockStyle.Fill,
+                Visible = true
+            };
+            pnlMain.Controls.Add(ucAll);
+            ucAll.BringToFront();
+        }
+
+        private async void ButtonDisplayWithdrawOM_Click(object sender, EventArgs e)
+        {
+            await DisplayWithdrawOMAsync();
+        }
+
+        private async Task DisplayWithdrawOMAsync()
+        {
+            var ucAll = new UserControls.QueryOperationMaterialWithdraw
+            {
+                Dock = DockStyle.Fill,
+                Visible = true
+            };
+            pnlMain.Controls.Add(ucAll);
+            ucAll.BringToFront();
+        }
+
+        private void ButtonTransferMaterial_Click(object sender, EventArgs e)
+        {
+            using (var frmTransfer = new TransferMaterial())
+            {
+                frmTransfer.ShowDialog();
+            }
+        }
+    }
+}*/

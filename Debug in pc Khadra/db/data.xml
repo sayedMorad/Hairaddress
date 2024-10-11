@@ -1,0 +1,10 @@
+<DBConnection>
+  <ServerIP>DESKTOP-GARLJAI</ServerIP>
+  <DataBaseName>HairDresserDB</DataBaseName>
+  <LocalServerIP>10.10.11.71</LocalServerIP>
+  <LocalDataBaseName>Billing</LocalDataBaseName>
+  <UserSqlServer>sa</UserSqlServer>
+  <NameBranch>فرع الخضراء</NameBranch>
+  <Telphone>90649090</Telphone>
+  <Address>البريمي</Address>
+</DBConnection>

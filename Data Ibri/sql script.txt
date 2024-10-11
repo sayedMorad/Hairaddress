@@ -1,0 +1,12 @@
+SELECT   w.W_id AS WorkerCode, -- كود العاملة  
+                    w.W_name AS WorkerName, -- اسم العاملة
+                    COUNT(t.Id_OrderDetails) AS TotalServices, -- عدد الخدمات
+                    SUM(t.Qty) AS TotalQuantity, -- إجمالي الكميات
+                    SUM(t.T_ValueService) AS TotalValue -- إجمالي قيمة الخدمات
+            FROM tblTasksWorker t
+            INNER JOIN tblWorker w ON w.W_id = t.id_Worker -- استخدام INNER JOIN
+            WHERE w.W_isActive = 1 
+            AND t.T_DateExecuate >= @StartDate AND t.T_DateExecuate <= @EndDate -- تصفية حسب التاريخ
+            AND (@WorkerId IS NULL OR w.W_id = @WorkerId) -- تصفية حسب كود العامل (اختياري)
+            GROUP BY w.W_id, w.W_name -- تجميع حسب كود العاملة واسمها
+            ORDER BY TotalValue DESC; -- ترتيب حسب إجمالي القيمة (اختياري)

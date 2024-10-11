@@ -1,0 +1,43 @@
+,isnull(BankPayment,0) N'ايداع بنكي'
+
+
+select a.Ms_ID 'رقم الارسال',u.us_Username 'الكاشير',Bo.bx_name 'الدرج' ,a.Ms_BoxShiftID 'رقم الوردية'
+,Bst_StartValue 'بداية الدرج' ,isnull(salesTot,0) as 'مبيعات الشيفت',isnull(a.Ms_Value,0) 'القيمة المرسلة'
+,Bst_StayinBoxValue 'المتبقى بالدرج' ,a.Ms_CreateDate 'تاريخ الأرسال'
+,isnull(PartnershipRevenu,0) as 'الاشتراكات' ,isnull(OtherIncome,0) as 'ايرادات اخري'
+,isnull(a.Ms_Inability,0) 'عجز الوردية',isnull(ExpnsesShift,0) as 'مصروفات الشيفت' 
+,isnull(PayBefore,0) as 'المدفوع مسبقاً'
+,isnull(VisaPay,0) as 'المدفوع بالفيزا',isnull(BankPay,0) 'الايداع البنكي',isnull(returnSalesBack,0) as 'المرتجعات'
+,((Bst_StartValue+isnull(salesTot,0)+isnull(PartnershipRevenu,0)+isnull(OtherIncome,0))
+-(isnull(ExpnsesShift,0)+a.Ms_Inability+Bst_StayinBoxValue+Ms_Value+isnull(VisaPay,0)+isnull(BankPay,0)+isnull(PayBefore,0))) as 'الميزان'
+
+from tblMainSafe a
+
+left join tblBoxShift b on BSt_ID=Ms_BoxShiftID left join tblUsers u on Bst_CasherID=us_id 
+left join tblBox Bo on Bst_BoxID=Bx_ID 
+left join (Select Sum(TotalAmount) salesTot ,SheftID from [ORDER] group by SheftID) as child on (a.Ms_BoxShiftID=child.SheftID) and (child.salesTot = salesTot)
+left join (Select Sum(E_Value) as ExpnsesShift,E_ShiftID shiftID from tblExpenses group by E_ShiftID ) as child2 
+on (a.Ms_BoxShiftID = child2.shiftID)and (child2.ExpnsesShift=ExpnsesShift)
+--احضار الاشتراكات تبع الشيفت
+left join (Select Sum(Part_PayedValue) as PartnershipRevenu ,Part_SheftId shiftID from tblPartnerships group by Part_SheftId ) as childPart 
+on (a.Ms_BoxShiftID = childPart.shiftID)and (childPart.PartnershipRevenu=PartnershipRevenu)
+--احضار الايرادات الاخري
+left join (Select Sum(vr_Value) as OtherIncome ,vr_ShiftID shiftID from tblVariousIncome  group by vr_ShiftID ) as c 
+on (a.Ms_BoxShiftID = c.shiftID)and (c.OtherIncome=OtherIncome)
+--احضار قيمة المدفوع مسبقا
+left join (Select Sum(TotalAmount) PayBefore ,SheftID from [ORDER] where PayedFree =1 group by SheftID) as ordCh 
+on (a.Ms_BoxShiftID=ordCh.SheftID) and (ordCh.PayBefore = PayBefore)
+--
+left join (Select Sum(TotalAmount) VisaPay ,SheftID from [ORDER] where VisaPayment =1 group by SheftID) as visa 
+on (a.Ms_BoxShiftID=visa.SheftID) and (visa.VisaPay = VisaPay)
+left join (Select Sum(TotalAmount) BankPay ,SheftID from [ORDER] where BankPayment =1 group by SheftID) as bank 
+on (a.Ms_BoxShiftID=bank.SheftID) and (bank.BankPay = BankPay)
+
+--احضار قيمة المرتجعات
+left join (Select Sum(R_Amount) returnSalesBack ,R_ShiftId from tblReturnSales group by R_ShiftID) as retChild 
+on (a.Ms_BoxShiftID=retChild.R_ShiftId) and (retChild.returnSalesBack = returnSalesBack)
+
+where Ms_Status=0  order by a.Ms_CreateDate desc
+	
+END
+GO

@@ -1,0 +1,40 @@
+﻿<Window x:Class="HairDresser.FRMs.UCWpfTaskworker"
+         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+         Title="إدارة الموظفين والخدمات" Height="7159" Width="0">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- شريط -->
+        <StackPanel Orientation="Horizontal" Margin="10" Grid.Row="0">
+            <TextBox Name="txtSearch" Width="200" Margin="5" Text="بحث..."/>
+            <Button Name="btnSearch" Content="بحث" Width="100" Margin="5" /> <!--Click=btnSearch_Click-->
+            <Button Name="btnAddWorker" Content="إضافة موظف" Width="120" Margin="5" /> <!-- Click=btnAddWorker_Click-->
+            <Button Name="btnReport" Content="تقرير الموظفين" Width="150" Margin="5" /> <!-- Click=   btnReport_Click-->
+        </StackPanel>
+
+        <!-- جدولفين -->
+        <DataGrid Name="dgWorkers" Grid.Row="1" AutoGenerateColumns="False"  Margin="10"> <!-- SelectionChanged= dgWorkers_SelectionChanged-->
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="كود الموظف" Binding="{Binding Id_Worker}" Width="*"/>
+                <DataGridTextColumn Header="اسم الموظف" Binding="{Binding WorkerName}" Width="*"/>
+                <DataGridTextColumn Header="الهاتف" Binding="{Binding Phone}" Width="*"/>
+                <DataGridTextColumn Header="العنوان" Binding="{Binding Address}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- جدول -->
+        <DataGrid Name="dgServices" Grid.Row="2" AutoGenerateColumns="False" Margin="10">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="كود الخدمة" Binding="{Binding Id_OrderDetails}" Width="*"/>
+                <DataGridTextColumn Header="اسم الخدمة" Binding="{Binding ServiceName}" Width="*"/>
+                <DataGridTextColumn Header="القيمة" Binding="{Binding T_ValueService}" Width="*"/>
+                <DataGridTextColumn Header="التاريخ" Binding="{Binding T_DateExecuate}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</Window>

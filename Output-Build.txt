@@ -1,0 +1,42 @@
+﻿NuGet Package restore failed for project HairDresser: Unable to find version '5.0.0' of package 'EntityFramework'.
+  C:\Program Files (x86)\Microsoft SDKs\NuGetPackages\: Package 'EntityFramework.5.0.0' is not found on source 'C:\Program Files (x86)\Microsoft SDKs\NuGetPackages\'.
+  https://api.nuget.org/v3/index.json: Unable to load the service index for source https://api.nuget.org/v3/index.json.
+  An error occurred while sending the request.
+  The remote name could not be resolved: 'api.nuget.org'
+. Please see Error List window for detailed warnings and errors.
+NuGet Package restore failed for project HairDresser: Unable to find version '140.1000.523' of package 'Microsoft.ReportingServices.ReportViewerControl.Winforms'.
+  C:\Program Files (x86)\Microsoft SDKs\NuGetPackages\: Package 'Microsoft.ReportingServices.ReportViewerControl.Winforms.140.1000.523' is not found on source 'C:\Program Files (x86)\Microsoft SDKs\NuGetPackages\'.
+  https://api.nuget.org/v3/index.json: Unable to load the service index for source https://api.nuget.org/v3/index.json.
+  An error occurred while sending the request.
+  The remote name could not be resolved: 'api.nuget.org'
+. Please see Error List window for detailed warnings and errors.
+NuGet Package restore failed for project HairDresser: Unable to find version '14.0.314.76' of package 'Microsoft.SqlServer.Types'.
+  C:\Program Files (x86)\Microsoft SDKs\NuGetPackages\: Package 'Microsoft.SqlServer.Types.14.0.314.76' is not found on source 'C:\Program Files (x86)\Microsoft SDKs\NuGetPackages\'.
+  https://api.nuget.org/v3/index.json: Unable to load the service index for source https://api.nuget.org/v3/index.json.
+  An error occurred while sending the request.
+  The remote name could not be resolved: 'api.nuget.org'
+. Please see Error List window for detailed warnings and errors.
+1>------ Rebuild All started: Project: HairDresser, Configuration: Debug Any CPU ------
+1>E:\My Projects\Projects\Wardat ElSabah Hair\HairDresser\HairDresser\UC\QureyR_Custmer.cs(66,17,66,20): warning CS0219: The variable '_No' is assigned but its value is never used
+1>E:\My Projects\Projects\Wardat ElSabah Hair\HairDresser\HairDresser\UC\QureyReportShift.cs(70,17,70,20): warning CS0219: The variable '_No' is assigned but its value is never used
+1>E:\My Projects\Projects\Wardat ElSabah Hair\HairDresser\HairDresser\UC\QueryTaskWorker.cs(67,17,67,20): warning CS0219: The variable '_No' is assigned but its value is never used
+1>E:\My Projects\Projects\Wardat ElSabah Hair\HairDresser\HairDresser\UC\QureyReportSales.cs(89,17,89,20): warning CS0219: The variable '_No' is assigned but its value is never used
+1>E:\My Projects\Projects\Wardat ElSabah Hair\HairDresser\HairDresser\UC\QureyReportPayedBefore.cs(66,17,66,20): warning CS0219: The variable '_No' is assigned but its value is never used
+1>E:\My Projects\Projects\Wardat ElSabah Hair\HairDresser\HairDresser\UC\QureyReportInibility.cs(66,17,66,20): warning CS0219: The variable '_No' is assigned but its value is never used
+1>E:\My Projects\Projects\Wardat ElSabah Hair\HairDresser\HairDresser\UC\QureyReportBank.cs(66,17,66,20): warning CS0219: The variable '_No' is assigned but its value is never used
+1>E:\My Projects\Projects\Wardat ElSabah Hair\HairDresser\HairDresser\UC\QueryOperationMaterialWithDraw.cs(67,17,67,20): warning CS0219: The variable '_No' is assigned but its value is never used
+1>E:\My Projects\Projects\Wardat ElSabah Hair\HairDresser\HairDresser\UC\QuaryCounterServ.cs(66,17,66,20): warning CS0219: The variable '_No' is assigned but its value is never used
+1>E:\My Projects\Projects\Wardat ElSabah Hair\HairDresser\HairDresser\UC\QRefundsReport.cs(84,17,84,20): warning CS0219: The variable '_No' is assigned but its value is never used
+1>E:\My Projects\Projects\Wardat ElSabah Hair\HairDresser\HairDresser\UC\QPurcheresReport.cs(84,17,84,20): warning CS0219: The variable '_No' is assigned but its value is never used
+1>E:\My Projects\Projects\Wardat ElSabah Hair\HairDresser\HairDresser\UC\QPartnerReport.cs(84,17,84,20): warning CS0219: The variable '_No' is assigned but its value is never used
+1>E:\My Projects\Projects\Wardat ElSabah Hair\HairDresser\HairDresser\UC\QIncomeReport.cs(84,17,84,20): warning CS0219: The variable '_No' is assigned but its value is never used
+1>E:\My Projects\Projects\Wardat ElSabah Hair\HairDresser\HairDresser\Classes\QuaryAll.cs(75,30,75,32): warning CS0168: The variable 'ex' is declared but never used
+1>E:\My Projects\Projects\Wardat ElSabah Hair\HairDresser\HairDresser\Classes\Partnership.cs(390,30,390,32): warning CS0168: The variable 'ex' is declared but never used
+1>E:\My Projects\Projects\Wardat ElSabah Hair\HairDresser\HairDresser\Classes\Excel.cs(63,17,63,22): warning CS0219: The variable 'iRows' is assigned but its value is never used
+1>E:\My Projects\Projects\Wardat ElSabah Hair\HairDresser\HairDresser\Classes\Excel.cs(86,17,86,22): warning CS0219: The variable 'iRows' is assigned but its value is never used
+1>E:\My Projects\Projects\Wardat ElSabah Hair\HairDresser\HairDresser\FRMs\FrmPOS.cs(52,17,52,33): warning CS0169: The field 'FrmPOS.PartnershipValue' is never used
+1>E:\My Projects\Projects\Wardat ElSabah Hair\HairDresser\HairDresser\UC\ExpGrid.cs(32,35,32,46): warning CS0067: The event 'ExpGrid.UpdateClick' is never used
+1>E:\My Projects\Projects\Wardat ElSabah Hair\HairDresser\HairDresser\UC\ExpGrid.cs(31,35,31,43): warning CS0067: The event 'ExpGrid.AddClick' is never used
+1>E:\My Projects\Projects\Wardat ElSabah Hair\HairDresser\HairDresser\UC\QureyReportPayedBefore.cs(18,13,18,22): warning CS0414: The field 'QureyReportPayedBefore.CustmerID' is assigned but its value is never used
+1>  HairDresser -> E:\My Projects\Projects\Wardat ElSabah Hair\HairDresser\HairDresser\bin\Debug\HairDresser.exe
+========== Rebuild All: 1 succeeded, 0 failed, 0 skipped ==========

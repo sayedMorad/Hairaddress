@@ -1,0 +1,266 @@
+using System;
+using System.Data;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using HairDresser.Classes;
+using UserControls;
+using HairDresser.FRMs;
+using HairDresser.Services;
+
+namespace HairDresser.UC
+{
+    public partial class AddTasksForWorkerNew : UserControl
+    {
+        private readonly WorkerService _workerService;
+        private DataTable DT = new DataTable();
+        private int IdWorker { get; set; }
+        private Worker clsWorker = new Worker();
+        private DataTable LoadData;
+        private DataView DV;
+        public AddTasksForWorkerNew()
+        {
+            InitializeComponent();
+            //filter1.FilterTextChanged += new System.EventHandler(BoxFilter_FilterTextChanged);
+            _workerService = new WorkerService(User.CurrentSqlConn); // Initialize with a valid connection
+            CreateListView();
+        }
+       
+        private async Task AddTasksForWorkerNew_Load(object sender, EventArgs e)
+        {
+            await LoadWorkersAsync();        
+            fillListView();
+            cmboxWorker.SelectedIndex = -1;
+            if (cmboxWorker.SelectedIndex == -1)
+            {
+                lblNationalty.Text = "";
+                lblName.Text = "";
+                lblJob.Text = "";
+                lblCivil.Text = "";
+                lblPhone.Text = "";
+            }
+
+
+        }
+   
+        private async Task LoadWorkersAsync()
+        {
+            try
+            {
+
+                DataTable dtWorker = await _workerService.GetAllWorkers();
+                if (dtWorker != null)
+                {
+                    cmboxWorker.DataSource = dtWorker;
+                    cmboxWorker.DisplayMember = "الأسم";
+                    cmboxWorker.ValueMember = "الكود";
+                }
+                else
+                {
+                    MessageBox.Show("لا توجد بيانات للعاملة.");
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error loading workers: {ex.Message}");
+            }
+        }
+        
+        private void CreateListView()
+        {
+                DT.Columns.Add("رقم الطلب"); //0
+                DT.Columns.Add("الخدمة المقدمة"); //5
+                DT.Columns.Add("السعر"); //2
+                DT.Columns.Add("الكمية"); //1
+                DT.Columns.Add("اسم العميل"); //4
+                DT.Columns.Add("كود الخدمة");  //6
+                DT.Columns.Add("التاريخ"); 
+                this.dataGridView1.DataSource = DT;
+                dataGridView1.Columns[5].Visible = false;
+        }
+        private void ResetLabels()
+        {
+            lblNationalty.Text = "";
+            lblName.Text = "";
+            lblJob.Text = "";
+            lblCivil.Text = "";
+            lblPhone.Text = "";
+        }
+        private void AddServiceToList(DataRow serviceRow)
+        {
+            if (serviceRow == null) return;
+
+            int orderId = Convert.ToInt32(serviceRow["رقم الطلب"]);
+            if (DT.AsEnumerable().Any(row => row.Field<int>("رقم الطلب") == orderId))
+            {
+                MessageBox.Show("This service is already added.");
+                return;
+            }
+
+            DT.Rows.Add(serviceRow);
+            dataGridView1.DataSource = DT;
+        }
+        void fillListView()
+        {
+            LoadData = _workerService.GetServesForDateTaskWorker(dtPFrom.Value, dTPTo.Value);          
+            DV = new DataView(LoadData);           
+        }
+        
+         private void button1_Click(object sender, EventArgs e) //btnAddService_Click
+         {
+             
+             try
+             {
+                 FrmChooseData frm = new FrmChooseData();
+                 frm.LoadData = _workerService.GetServesForDateTaskWorker(dtPFrom.Value, dTPTo.Value);
+                 
+                 if (Properties.Settings.Default.Lang == "ar-eg")
+                     frm.lblTitel.Text = "اختار الخدمة ";
+                 else if (Properties.Settings.Default.Lang == "en")
+                     frm.lblTitel.Text = "Choose Services";
+                 frm.ShowDialog();
+                 DataRow r = DT.NewRow();
+                 if(frm.LoadData != null && frm.LoadData.Rows.Count > 0)
+                 {
+                     int OrderIDCode =0;
+                     if (frm.Dgv_GetData.CurrentRow != null)
+                     {
+                         int.TryParse(frm.Dgv_GetData.CurrentRow.Cells[0].Value.ToString(), out OrderIDCode);
+                     }
+
+                     r[0] = OrderIDCode;  //      رقم الطلب
+                     r[1] = frm.Dgv_GetData.CurrentRow.Cells[5].Value.ToString();  // الخدمة المقدمة
+                     r[2] = frm.Dgv_GetData.CurrentRow.Cells[3].Value.ToString(); // السعر 
+                     r[3] = frm.Dgv_GetData.CurrentRow.Cells[1].Value.ToString(); // الكمية
+                     r[4] = frm.Dgv_GetData.CurrentRow.Cells[4].Value.ToString();  //  اسم العميل
+                     r[5] = frm.Dgv_GetData.CurrentRow.Cells[6].Value.ToString();  // كود الخدمة
+                     r[6] = frm.Dgv_GetData.CurrentRow.Cells[7].Value.ToString();
+                     int _dataOrderIdCode = 0;
+                     foreach (DataGridViewRow row in dataGridView1.Rows)
+                     {
+                         int _id;
+                         int.TryParse(row.Cells[0].Value.ToString(), out _id);
+                         if (OrderIDCode == _id)
+                         {
+                             _dataOrderIdCode = OrderIDCode;
+                             MessageBox.Show("This service is here");
+                             return;
+                         }
+                     }
+                     if (_dataOrderIdCode != OrderIDCode)
+                     {
+                         DT.Rows.Add(r);
+                         dataGridView1.DataSource = DT;
+                     }
+                     else
+                     {
+                     }
+                 }
+
+             }
+             catch (Exception ex)
+             {
+                 MessageBox.Show(ex.Message);
+             }      
+         }
+        
+      
+        private void cmboxWorker_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            try
+            {
+
+                if (cmboxWorker.SelectedValue != null && cmboxWorker.SelectedItem is DataRowView drv)
+                {
+                    if (int.TryParse(cmboxWorker.SelectedValue.ToString(), out int index))
+                    {
+                        IdWorker = index;
+                        lblNationalty.Text = drv["الجنسية"]?.ToString() ?? "";
+                        lblName.Text = drv["الأسم"]?.ToString() ?? "";
+                        lblJob.Text = drv["الوظيفة"]?.ToString() ?? "";
+                        lblCivil.Text = drv["الهوية"]?.ToString() ?? "";
+                        lblPhone.Text = drv["الهاتف"]?.ToString() ?? "";
+                    }
+                }
+                else
+                {
+                    // إعادة تعيين الحقول إذا لم يتم تحديد عامل
+                    ResetLabels();
+                }
+
+                   
+                    
+                
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+        }
+        void ClearListView()
+        {
+           
+            CreateListView();
+        }
+
+        private void button2_Click(object sender, EventArgs e) //
+        {
+            try
+            {
+                for (int i = 0; dataGridView1.RowCount > i ; i++)
+                {
+
+                    int idOrder, qtyItem, ProId;
+                    decimal Amount;
+                    int.TryParse(dataGridView1.Rows[i].Cells["رقم الطلب"].Value.ToString(), out idOrder); //0
+                    //int.TryParse(item.SubItems["كود الطلب"].Text, out idOrder);
+                    int.TryParse(dataGridView1.Rows[i].Cells["الكمية"].Value.ToString(), out qtyItem);//1
+                    int.TryParse(dataGridView1.Rows[i].Cells["كود الخدمة"].Value.ToString(), out ProId); //6
+                    decimal.TryParse(dataGridView1.Rows[i].Cells[2].Value.ToString(), out Amount);
+
+                    clsWorker.ID = IdWorker;
+                    clsWorker.IdOrderDetails = idOrder;
+                    clsWorker.Qte = qtyItem;
+                    clsWorker.TransfarYN = false;
+                    clsWorker.RemarkTasks = "";
+                    clsWorker.IDProduct = ProId;
+                    clsWorker.AmountTask = Amount;
+                    clsWorker.DateExe = dataGridView1.Rows[i].Cells[6].Value.ToString();
+                    if (IdWorker != 0 && idOrder != 0)
+                    {
+                       
+                    }
+                    else
+                    {
+                        MessageBox.Show("من فضلك اكمل كل البيانات");
+                        cmboxWorker.Focus();
+                        return;
+                    }
+
+                }
+                MessageBox.Show("تمت اضافة الخدمات لحساب العاملة " + lblName.Text + " ");
+                DT.Clear();
+                dataGridView1.DataSource = DT;
+                fillListView();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+            
+            
+        }
+
+        private void button3_Click(object sender, EventArgs e)
+        {
+            AddOtherTaskWorker frm = new AddOtherTaskWorker();
+            frm.ShowDialog();
+        }
+
+        private void حذفالخدمةToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            DataGridViewRow row = dataGridView1.CurrentRow;
+            dataGridView1.Rows.Remove(row);
+        }
+    }
+}

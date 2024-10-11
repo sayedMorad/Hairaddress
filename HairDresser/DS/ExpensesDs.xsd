@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<xs:schema id="ExpensesDs" targetNamespace="http://tempuri.org/ExpensesDs.xsd" xmlns:mstns="http://tempuri.org/ExpensesDs.xsd" xmlns="http://tempuri.org/ExpensesDs.xsd" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:msprop="urn:schemas-microsoft-com:xml-msprop" attributeFormDefault="qualified" elementFormDefault="qualified">
+  <xs:annotation>
+    <xs:appinfo source="urn:schemas-microsoft-com:xml-msdatasource">
+      <DataSource DefaultConnectionIndex="0" FunctionsComponentName="QueriesTableAdapter" Modifier="AutoLayout, AnsiClass, Class, Public" SchemaSerializationMode="IncludeSchema" xmlns="urn:schemas-microsoft-com:xml-msdatasource">
+        <Connections />
+        <Tables />
+        <Sources />
+      </DataSource>
+    </xs:appinfo>
+  </xs:annotation>
+  <xs:element name="ExpensesDs" msdata:IsDataSet="true" msdata:UseCurrentLocale="true" msprop:EnableTableAdapterManager="true" msprop:Generator_DataSetName="ExpensesDs" msprop:Generator_UserDSName="ExpensesDs">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="TExpenses" msprop:Generator_TableClassName="TExpensesDataTable" msprop:Generator_TableVarName="tableTExpenses" msprop:Generator_TablePropName="TExpenses" msprop:Generator_RowDeletingName="TExpensesRowDeleting" msprop:Generator_RowChangingName="TExpensesRowChanging" msprop:Generator_RowEvHandlerName="TExpensesRowChangeEventHandler" msprop:Generator_RowDeletedName="TExpensesRowDeleted" msprop:Generator_UserTableName="TExpenses" msprop:Generator_RowChangedName="TExpensesRowChanged" msprop:Generator_RowEvArgName="TExpensesRowChangeEvent" msprop:Generator_RowClassName="TExpensesRow">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Date_x0020_Pay" msprop:Generator_ColumnVarNameInTable="columnDate_Pay" msprop:Generator_ColumnPropNameInRow="Date_Pay" msprop:Generator_ColumnPropNameInTable="Date_PayColumn" msprop:Generator_UserColumnName="Date Pay" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="NameExp" msdata:Caption="Name English" msprop:Generator_ColumnVarNameInTable="columnNameExp" msprop:Generator_ColumnPropNameInRow="NameExp" msprop:Generator_ColumnPropNameInTable="NameExpColumn" msprop:Generator_UserColumnName="NameExp" type="xs:string" minOccurs="0" />
+              <xs:element name="Value" msprop:Generator_ColumnVarNameInTable="columnValue" msprop:Generator_ColumnPropNameInRow="Value" msprop:Generator_ColumnPropNameInTable="ValueColumn" msprop:Generator_UserColumnName="Value" type="xs:decimal" minOccurs="0" />
+              <xs:element name="IdExp" msprop:Generator_ColumnVarNameInTable="columnIdExp" msprop:Generator_ColumnPropNameInRow="IdExp" msprop:Generator_ColumnPropNameInTable="IdExpColumn" msprop:Generator_UserColumnName="IdExp" type="xs:string" minOccurs="0" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

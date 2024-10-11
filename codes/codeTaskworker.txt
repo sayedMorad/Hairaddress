@@ -1,0 +1,158 @@
+using HairDresser.UC;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace HairDresser.FRMs
+{
+    public partial class TaskWorker : Form
+    {
+        private static TaskWorker taskWorker;
+        private static readonly object lockObj = new object();
+
+        public static TaskWorker GetTaskWorker
+        {
+            get
+            {
+                if (taskWorker == null)
+                {
+                    lock (lockObj)
+                    {
+                        if (taskWorker == null)
+                        {
+                            taskWorker = new TaskWorker();
+                            taskWorker.FormClosed += new FormClosedEventHandler(taskWorker_FormClosed);
+                        }
+                    }
+                }
+                return taskWorker;
+            }
+        }
+
+        static void taskWorker_FormClosed(object sender, FormClosedEventArgs e)
+        {
+            taskWorker = null;
+        }
+
+        public TaskWorker()
+        {
+            InitializeComponent();
+            if (taskWorker == null)
+                taskWorker = this;
+        }
+
+        private void TaskWorker_Load(object sender, EventArgs e)
+        {
+            GridAllWorker();
+        }
+
+        private void circuleButton2_Click(object sender, EventArgs e)
+        {
+            using (FrmAddTaskWorker frm = new FrmAddTaskWorker())
+            {
+                frm.lblTitel.Text = "إضافة المهام للموظفات";
+                frm.lblTitel.ForeColor = Color.White;
+                frm.ShowDialog();
+            }
+        }
+
+        private void button3_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+
+        private async void GridAllWorker()
+        {
+            clearPanal();
+            ExpGrid ucAll = new ExpGrid
+            {
+                FormName = ExpGrid.TargetName.Worker,
+                Dock = DockStyle.Top,
+                Visible = true
+            };
+            pnlMainSource.Controls.Add(ucAll);
+            ucAll.BringToFront();
+
+            // Use Task.Run to load data asynchronously
+            await Task.Run(() => ucAll.LoadRequestedData(this));
+        }
+
+        public void frm_Add(object sender, EventArgs e)
+        {
+            // Add form logic here
+        }
+
+        public void frm_update(object sender, EventArgs e)
+        {
+            // Update form logic here
+        }
+
+        private void pnlMainSource_Paint(object sender, PaintEventArgs e)
+        {
+            // Custom paint logic here
+        }
+
+        public void clearPanal()
+        {
+            foreach (Control c in pnlMainSource.Controls)
+            {
+                c.Dispose();
+            }
+            pnlMainSource.Controls.Clear();
+        }
+
+        private void circuleButton1_Click(object sender, EventArgs e)
+        {
+            UC.AddWorker ucAdd = new AddWorker
+            {
+                IsNew = true,
+                Dock = DockStyle.Fill,
+                Visible = true
+            };
+            clearPanal();
+            pnlMainSource.Controls.Add(ucAdd);
+            ucAdd.BringToFront();
+        }
+
+        public void circuleButton3_Click(object sender, EventArgs e)
+        {
+            clearPanal();
+            GridAllWorker();
+        }
+
+        private void circuleButton4_Click(object sender, EventArgs e)
+        {
+            UC.QueryTaskWorker ucQuary = new QueryTaskWorker
+            {
+                Dock = DockStyle.Fill,
+                Visible = true
+            };
+            clearPanal();
+            pnlMainSource.Controls.Add(ucQuary);
+            ucQuary.BringToFront();
+        }
+
+        private async void CirculeButton5_Click(object sender, EventArgs e)
+        {
+            clearPanal();
+            ExpGrid ucAll = new ExpGrid
+            {
+                FormName = ExpGrid.TargetName.TaskWorker,
+                Dock = DockStyle.Top,
+                Visible = true
+            };
+            pnlMainSource.Controls.Add(ucAll);
+            ucAll.BringToFront();
+
+            // Use Task.Run to load data asynchronously
+            await Task.Run(() => ucAll.LoadRequestedData(this));
+        }
+    }
+}

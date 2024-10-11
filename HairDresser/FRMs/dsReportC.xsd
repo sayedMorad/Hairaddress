@@ -1,0 +1,56 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<xs:schema id="dsReportC" targetNamespace="http://tempuri.org/dsReportC.xsd" xmlns:mstns="http://tempuri.org/dsReportC.xsd" xmlns="http://tempuri.org/dsReportC.xsd" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:msprop="urn:schemas-microsoft-com:xml-msprop" attributeFormDefault="qualified" elementFormDefault="qualified">
+  <xs:annotation>
+    <xs:appinfo source="urn:schemas-microsoft-com:xml-msdatasource">
+      <DataSource DefaultConnectionIndex="0" FunctionsComponentName="QueriesTableAdapter" Modifier="AutoLayout, AnsiClass, Class, Public" SchemaSerializationMode="IncludeSchema" xmlns="urn:schemas-microsoft-com:xml-msdatasource">
+        <Connections />
+        <Tables />
+        <Sources />
+      </DataSource>
+    </xs:appinfo>
+  </xs:annotation>
+  <xs:element name="dsReportC" msdata:IsDataSet="true" msdata:UseCurrentLocale="true" msprop:EnableTableAdapterManager="true" msprop:Generator_DataSetName="dsReportC" msprop:Generator_UserDSName="dsReportC">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="DailySalesByStaff" msprop:Generator_TableClassName="DailySalesByStaffDataTable" msprop:Generator_TableVarName="tableDailySalesByStaff" msprop:Generator_RowChangedName="DailySalesByStaffRowChanged" msprop:Generator_TablePropName="DailySalesByStaff" msprop:Generator_RowDeletingName="DailySalesByStaffRowDeleting" msprop:Generator_RowChangingName="DailySalesByStaffRowChanging" msprop:Generator_RowEvHandlerName="DailySalesByStaffRowChangeEventHandler" msprop:Generator_RowDeletedName="DailySalesByStaffRowDeleted" msprop:Generator_RowClassName="DailySalesByStaffRow" msprop:Generator_UserTableName="DailySalesByStaff" msprop:Generator_RowEvArgName="DailySalesByStaffRowChangeEvent">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="ProductCode" msprop:Generator_ColumnVarNameInTable="columnProductCode" msprop:Generator_ColumnPropNameInRow="ProductCode" msprop:Generator_ColumnPropNameInTable="ProductCodeColumn" msprop:Generator_UserColumnName="ProductCode" type="xs:string" minOccurs="0" />
+              <xs:element name="Description" msprop:Generator_ColumnVarNameInTable="columnDescription" msprop:Generator_ColumnPropNameInRow="Description" msprop:Generator_ColumnPropNameInTable="DescriptionColumn" msprop:Generator_UserColumnName="Description" type="xs:string" minOccurs="0" />
+              <xs:element name="TDate" msprop:Generator_ColumnVarNameInTable="columnTDate" msprop:Generator_ColumnPropNameInRow="TDate" msprop:Generator_ColumnPropNameInTable="TDateColumn" msprop:Generator_UserColumnName="TDate" type="xs:string" minOccurs="0" />
+              <xs:element name="totalQuantity" msprop:Generator_ColumnVarNameInTable="columntotalQuantity" msprop:Generator_ColumnPropNameInRow="totalQuantity" msprop:Generator_ColumnPropNameInTable="totalQuantityColumn" msprop:Generator_UserColumnName="totalQuantity" type="xs:double" minOccurs="0" />
+              <xs:element name="ItemPrice" msprop:Generator_ColumnVarNameInTable="columnItemPrice" msprop:Generator_ColumnPropNameInRow="ItemPrice" msprop:Generator_ColumnPropNameInTable="ItemPriceColumn" msprop:Generator_UserColumnName="ItemPrice" type="xs:double" minOccurs="0" />
+              <xs:element name="StaffName" msprop:Generator_ColumnVarNameInTable="columnStaffName" msprop:Generator_ColumnPropNameInRow="StaffName" msprop:Generator_ColumnPropNameInTable="StaffNameColumn" msprop:Generator_UserColumnName="StaffName" type="xs:string" minOccurs="0" />
+              <xs:element name="TTime" msprop:Generator_ColumnVarNameInTable="columnTTime" msprop:Generator_ColumnPropNameInRow="TTime" msprop:Generator_ColumnPropNameInTable="TTimeColumn" msprop:Generator_UserColumnName="TTime" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="TotalPrice" msprop:Generator_ColumnVarNameInTable="columnTotalPrice" msprop:Generator_ColumnPropNameInRow="TotalPrice" msprop:Generator_ColumnPropNameInTable="TotalPriceColumn" msprop:Generator_UserColumnName="TotalPrice" type="xs:double" minOccurs="0" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="StocksIn" msprop:Generator_TableClassName="StocksInDataTable" msprop:Generator_TableVarName="tableStocksIn" msprop:Generator_RowChangedName="StocksInRowChanged" msprop:Generator_TablePropName="StocksIn" msprop:Generator_RowDeletingName="StocksInRowDeleting" msprop:Generator_RowChangingName="StocksInRowChanging" msprop:Generator_RowEvHandlerName="StocksInRowChangeEventHandler" msprop:Generator_RowDeletedName="StocksInRowDeleted" msprop:Generator_RowClassName="StocksInRow" msprop:Generator_UserTableName="StocksIn" msprop:Generator_RowEvArgName="StocksInRowChangeEvent">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="الكود" msprop:Generator_ColumnVarNameInTable="columnالكود" msprop:Generator_ColumnPropNameInRow="الكود" msprop:Generator_ColumnPropNameInTable="الكودColumn" msprop:Generator_UserColumnName="الكود" type="xs:string" minOccurs="0" />
+              <xs:element name="اسم_x0020_المنتج" msprop:Generator_ColumnVarNameInTable="columnاسم_المنتج" msprop:Generator_ColumnPropNameInRow="اسم_المنتج" msprop:Generator_ColumnPropNameInTable="اسم_المنتجColumn" msprop:Generator_UserColumnName="اسم المنتج" type="xs:string" minOccurs="0" />
+              <xs:element name="تاريخ_x0020_الاضافة" msprop:Generator_ColumnVarNameInTable="columnتاريخ_الاضافة" msprop:Generator_ColumnPropNameInRow="تاريخ_الاضافة" msprop:Generator_ColumnPropNameInTable="تاريخ_الاضافةColumn" msprop:Generator_UserColumnName="تاريخ الاضافة" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="الكمية" msprop:Generator_ColumnVarNameInTable="columnالكمية" msprop:Generator_ColumnPropNameInRow="الكمية" msprop:Generator_ColumnPropNameInTable="الكميةColumn" msprop:Generator_UserColumnName="الكمية" type="xs:int" minOccurs="0" />
+              <xs:element name="السعر" msprop:Generator_ColumnVarNameInTable="columnالسعر" msprop:Generator_ColumnPropNameInRow="السعر" msprop:Generator_ColumnPropNameInTable="السعرColumn" msprop:Generator_UserColumnName="السعر" type="xs:string" minOccurs="0" />
+              <xs:element name="المخزون_x0020_الحالى" msprop:Generator_ColumnVarNameInTable="columnالمخزون_الحالى" msprop:Generator_ColumnPropNameInRow="المخزون_الحالى" msprop:Generator_ColumnPropNameInTable="المخزون_الحالىColumn" msprop:Generator_UserColumnName="المخزون الحالى" type="xs:string" minOccurs="0" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="StocksOut" msprop:Generator_TableClassName="StocksOutDataTable" msprop:Generator_TableVarName="tableStocksOut" msprop:Generator_RowChangedName="StocksOutRowChanged" msprop:Generator_TablePropName="StocksOut" msprop:Generator_RowDeletingName="StocksOutRowDeleting" msprop:Generator_RowChangingName="StocksOutRowChanging" msprop:Generator_RowEvHandlerName="StocksOutRowChangeEventHandler" msprop:Generator_RowDeletedName="StocksOutRowDeleted" msprop:Generator_RowClassName="StocksOutRow" msprop:Generator_UserTableName="StocksOut" msprop:Generator_RowEvArgName="StocksOutRowChangeEvent">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="الكود" msprop:Generator_ColumnVarNameInTable="columnالكود" msprop:Generator_ColumnPropNameInRow="الكود" msprop:Generator_ColumnPropNameInTable="الكودColumn" msprop:Generator_UserColumnName="الكود" type="xs:string" minOccurs="0" />
+              <xs:element name="تاريخ_x0020_الصرف" msdata:Caption="DateIn" msprop:Generator_ColumnVarNameInTable="columnتاريخ_الصرف" msprop:Generator_ColumnPropNameInRow="تاريخ_الصرف" msprop:Generator_ColumnPropNameInTable="تاريخ_الصرفColumn" msprop:Generator_UserColumnName="تاريخ الصرف" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="الكمية" msprop:Generator_ColumnVarNameInTable="columnالكمية" msprop:Generator_ColumnPropNameInRow="الكمية" msprop:Generator_ColumnPropNameInTable="الكميةColumn" msprop:Generator_UserColumnName="الكمية" type="xs:int" minOccurs="0" />
+              <xs:element name="اسم_x0020_المنتج" msprop:Generator_ColumnVarNameInTable="columnاسم_المنتج" msprop:Generator_ColumnPropNameInRow="اسم_المنتج" msprop:Generator_ColumnPropNameInTable="اسم_المنتجColumn" msprop:Generator_UserColumnName="اسم المنتج" type="xs:string" minOccurs="0" />
+              <xs:element name="اسم_x0020_الكاشير" msprop:Generator_ColumnVarNameInTable="columnاسم_الكاشير" msprop:Generator_ColumnPropNameInRow="اسم_الكاشير" msprop:Generator_ColumnPropNameInTable="اسم_الكاشيرColumn" msprop:Generator_UserColumnName="اسم الكاشير" type="xs:string" minOccurs="0" />
+              <xs:element name="المخزون_x0020_الحالى" msprop:Generator_ColumnVarNameInTable="columnالمخزون_الحالى" msprop:Generator_ColumnPropNameInRow="المخزون_الحالى" msprop:Generator_ColumnPropNameInTable="المخزون_الحالىColumn" msprop:Generator_UserColumnName="المخزون الحالى" type="xs:decimal" minOccurs="0" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

@@ -1,0 +1,172 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Drawing;
+using System.Data;
+using System.Linq;
+using System.Text;
+using System.Windows.Forms;
+using System.Threading;
+using HairDresser.Classes;
+using HairDresser.Services;
+
+namespace UserControls
+{
+    public partial class QuaryCounterWorker : UserControl
+    {
+        public DataTable LoadData;
+        int WorkerID = 0;
+        Boolean isLoaded = false;
+        private int Year;
+
+        public QuaryCounterWorker()
+        {
+            InitializeComponent();
+        }
+        WorkerService _workerService = new WorkerService(User.CurrentSqlConn);
+        private void btn_Close_Click(object sender, EventArgs e)
+        {
+            this.Dispose();
+
+        }
+
+        private  void LoadSUpplierData()
+        {  
+            DataTable dt =  _workerService.GetAllWorkers();
+            cboworker.DataSource = dt;
+            cboworker.DisplayMember = "الأسم";
+            cboworker.ValueMember = "الكود";
+            DataRow dr = dt.NewRow();
+            dr.ItemArray = new object[] { 0,  "جميع العاملين" };
+            dt.Rows.InsertAt(dr, 0);
+            this.cboworker.SelectedIndex = 0;
+            LoadCombbox();
+        }
+        private void LoadCombbox()
+        {
+            DateTime MyYear = DateTime.Now;
+            int AllYear = MyYear.Year + 50;
+            for (int i = 2015; i < AllYear; i++)
+            {
+                comboBox1.Items.Add(i);
+            }
+            comboBox1.SelectedIndex = MyYear.Year - 2015;
+        }
+
+        private void LoadRequestedData(object obj)
+        {
+            Control ctrl = (Control)obj;
+
+            QuaryAll clsQuary = new QuaryAll();
+            LoadData = clsQuary.GetTasksWorkerMonthly(Year, WorkerID);
+
+            ctrl.Invoke((MethodInvoker)delegate
+            {
+                dgv_Data.DataSource = LoadData;
+                imgLoading.Visible = false;
+                CalcTotal();
+            });
+
+
+
+        }
+        void CalcTotal()
+        {
+
+            
+            decimal _sum = 0;
+            int valueIndex = -1; // قيمة افتراضية تشير إلى أن العمود غير موجود
+
+            if (LoadData.Columns.Contains("Total_Amount"))
+            {
+                valueIndex = LoadData.Columns["Total_Amount"].Ordinal;
+            }
+            else
+            {
+                // التعامل مع الحالة عندما لا يكون العمود موجودًا
+                MessageBox.Show("The column 'Total_Amount' does not exist in the data.", "Column Not Found", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+
+            // يمكنك الآن استخدام valueIndex بأمان
+            if (valueIndex != -1)
+            {
+                for (int i = 0; i < dgv_Data.Rows.Count; i++)
+                {
+                    decimal value = 0;
+                    decimal.TryParse(dgv_Data.Rows[i].Cells[valueIndex].Value.ToString(), out value);
+                    _sum = _sum + value;
+                }
+                lblNo.Text = dgv_Data.Rows.Count.ToString();
+                lblValue.Text = _sum.ToString();
+            }
+            //int value_index = LoadData.Columns["Total_Amount"].Ordinal;
+           
+
+        }
+        private void btnLoad_Click(object sender, EventArgs e)
+        {
+
+            imgLoading.Visible = true;
+
+            int.TryParse(cboworker.SelectedValue.ToString(), out WorkerID);
+
+            Thread th = new Thread(LoadRequestedData);
+            th.Start(this);
+
+        }
+        private void SendToExcel()
+        {
+
+            Excel excel = new Excel();
+            excel.ToExcel(dgv_Data.DataSource, 0);
+            this.Invoke((MethodInvoker)delegate
+            {
+                imgLoading.Visible = false;
+            });
+        }
+
+        private void btnExcel_Click(object sender, EventArgs e)
+        {
+            imgLoading.Visible = true;
+            Thread th = new Thread(SendToExcel);
+            th.Start();
+
+        }
+
+        private void dgv_Data_ColumnAdded(object sender, DataGridViewColumnEventArgs e)
+        {
+            foreach (DataGridViewColumn col in dgv_Data.Columns)
+            {
+                col.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+
+            }
+        }
+
+
+        
+
+        private void ucSalesByDate_Load(object sender, EventArgs e)
+        {
+            LoadSUpplierData();
+            isLoaded = true;
+        }
+
+      
+
+        private void cboworker_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (isLoaded == false) return;
+            imgLoading.Visible = true;
+
+            int.TryParse(cboworker.SelectedValue.ToString(), out WorkerID);
+
+            Thread th = new Thread(LoadRequestedData);
+            th.Start(this);
+        }
+
+        private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            Year = Convert.ToInt32(comboBox1.SelectedItem);
+        }
+    }
+}

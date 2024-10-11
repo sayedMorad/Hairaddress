@@ -1,0 +1,252 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Drawing;
+using System.Data;
+using System.Linq;
+using System.Text;
+using System.Windows.Forms;
+
+using System.Threading;
+using HairDresser.Classes;
+using System.Globalization;
+using HairDresser.Services;
+using System.Threading.Tasks;
+
+namespace HairDresser.UC
+{
+    public partial class QueryTaskWorker : UserControl, ILoadable
+    {
+        public DataTable LoadData;
+        int WorkerID = 0;
+        Boolean isLoaded = false;
+        WorkerService _workerService = new WorkerService(User.CurrentSqlConn);
+        public QueryTaskWorker()
+        {
+            InitializeComponent();
+        }
+
+        private void btn_Close_Click(object sender, EventArgs e)
+        {
+            this.Dispose();
+
+        }
+
+        private  void LoadWorkerData()
+        {
+            DataTable dt =  _workerService.GetAllWorkers();
+            cboWorker.DataSource = dt;
+            cboWorker.DisplayMember = "الأسم";
+            cboWorker.ValueMember = "الكود";
+            DataRow dr = dt.NewRow();
+            dr.ItemArray = new object[] { 0, "جميع العمال" };
+            dt.Rows.InsertAt(dr, 0);
+            this.cboWorker.SelectedIndex = 0;
+
+        }
+        public async Task LoadRequestedDataAsync()
+        {
+            try
+            {
+                // استدعاء الدالة لتحميل البيانات بشكل غير متزامن
+                LoadData = await Task.Run(() => _workerService.GetAllTasks());
+                dgv_Data.Invoke((MethodInvoker)(() => dgv_Data.DataSource = LoadData));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
+        }
+        private async void LoadRequestedData(object obj)
+        {
+            Control ctrl = (Control)obj;
+            //Worker clsWorker = new Worker();
+            
+            if (chbx_dateChange.Checked)
+            {
+               // LoadData = _workerService.GetAllTasks();//clsWorker.CounterTaskWorker(dtStartDate.Value, dtEndDate.Value, WorkerID);
+                await LoadRequestedDataAsync();
+            }
+            else
+            {
+                int y = 0, m = 0;
+
+                this.Invoke(new MethodInvoker(delegate ()
+                {
+                    // int.TryParse(cbo_months.SelectedValue.ToString(), out m);
+                    m = cbo_months.SelectedIndex + 1;
+                    int.TryParse(cbo_years.SelectedValue.ToString(), out y);
+                }));
+
+                // DateTime.ParseExact(monthName, "MMMM", CultureInfo.CurrentCulture).Month           
+                var startMon = new DateTime(y, m, 1);
+                var EndMon = new DateTime();
+                if (m == 1 || m == 3 || m == 5 || m == 7 || m == 8 || m == 10 || m == 12)
+                {
+                    EndMon = new DateTime(y, m, 31);
+                }
+                else if (m == 4 || m == 6 || m == 9 || m == 11)
+                {
+                    EndMon = new DateTime(y, m, 30);
+                }
+                else if (m == 2 && (y % 4) == 0)
+                {
+                    EndMon = new DateTime(y, m, 29);
+                }
+                else
+                {
+                    EndMon = new DateTime(y, m, 28);
+                }
+
+                LoadData = _workerService.CounterTaskWorker(startMon,EndMon,WorkerID); //clsWorker.CounterTaskWorker(startMon, EndMon, WorkerID);
+            }
+
+            ctrl.Invoke((MethodInvoker)delegate
+            {
+                dgv_Data.DataSource = LoadData;
+                imgLoading.Visible = false;
+                CalcTotal();
+            });
+
+
+
+        }
+        void CalcTotal()
+        {
+            int _No = 0;
+            decimal _sum = 0;
+            int value_index = LoadData.Columns["عدد الخدمات المنفذه"].Ordinal ;
+            for (int i = 0; i < dgv_Data.Rows.Count; i++)
+            {
+                decimal value = 0;
+                decimal.TryParse(dgv_Data.Rows[i].Cells[value_index].Value.ToString(), out value);
+                _sum = _sum + value;
+            }
+            lblNo.Text = dgv_Data.Rows.Count.ToString();
+            lblValue.Text = _sum.ToString();
+
+        }
+        private async void btnLoad_Click(object sender, EventArgs e)
+        {
+            //try
+            //{
+            //    imgLoading.Visible = true;
+
+            //    int.TryParse(cboWorker.SelectedValue.ToString(), out WorkerID);
+
+            //    Thread th = new Thread(LoadRequestedData);
+            //    th.Start(this);
+
+            //}
+            //catch
+            //{
+
+            //}
+            try
+            {
+                imgLoading.Visible = true;
+                int.TryParse(cboWorker.SelectedValue.ToString(), out WorkerID);
+                await LoadRequestedDataAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                imgLoading.Visible = false;
+            }
+
+        }
+        private void SendToExcel()
+        {
+
+            Excel excel = new Excel();
+            excel.ToExcel(dgv_Data.DataSource, 0);
+            this.Invoke((MethodInvoker)delegate
+            {
+                imgLoading.Visible = false;
+            });
+        }
+
+        private void btnExcel_Click(object sender, EventArgs e)
+        {
+            imgLoading.Visible = true;
+            Thread th = new Thread(SendToExcel);
+            th.Start();
+
+        }
+
+        private void dgv_Data_ColumnAdded(object sender, DataGridViewColumnEventArgs e)
+        {
+            foreach (DataGridViewColumn col in dgv_Data.Columns)
+            {
+                col.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+
+            }
+        }
+
+
+        private void cboTransactionType_SelectionChangeCommitted(object sender, EventArgs e)
+        {
+            btnLoad_Click(sender, e);
+        }
+
+        private void cboTransactionType_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void ucSalesByDate_Load(object sender, EventArgs e)
+        {
+            LoadWorkerData();
+            isLoaded = true;
+            FillCombobox();
+        }
+
+        private void cboWorker_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (isLoaded == false) return;
+            imgLoading.Visible = true;
+
+            int.TryParse(cboWorker.SelectedValue.ToString(), out WorkerID);
+
+            Thread th = new Thread(LoadRequestedData);
+            th.Start(this);
+
+        }
+        void FillCombobox()
+        {
+            var monthList = System.Globalization.DateTimeFormatInfo.InvariantInfo.MonthNames.Select((item, index) => new
+            {
+                Month = item,
+                Value = index + 1
+            });
+            cbo_months.DataSource = CultureInfo.InvariantCulture.DateTimeFormat
+                                              .MonthNames.Take(12).ToList();
+            cbo_months.SelectedIndex = DateTime.Now.Month - 1; //CultureInfo.InvariantCulture.DateTimeFormat
+                                                               //    .MonthNames[DateTime.Now.AddMonths(-1).Month - 1];
+
+            cbo_years.DataSource = Enumerable.Range(2018, DateTime.Now.Year + 50).ToList();
+            cbo_years.SelectedItem = DateTime.Now.Year;
+
+        }
+
+        private void chbx_dateChange_CheckedChanged(object sender, EventArgs e)
+        {
+            if (chbx_dateChange.Checked)
+            {
+                dtEndDate.Enabled = true;
+                dtStartDate.Enabled = true;
+            }
+            else
+            {
+                dtEndDate.Enabled = false;
+                dtStartDate.Enabled = false;
+            }
+        }
+
+       
+    }
+}

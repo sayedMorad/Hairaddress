@@ -1,0 +1,182 @@
+using System;
+using System.Data;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using HairDresser.Classes;
+using HairDresser.Services;
+
+namespace HairDresser.UC
+{
+    public partial class AddTasksForWorkerNew : UserControl
+    {
+        private WorkerService _workService = new WorkerService(User.CurrentSqlConn);
+        private DataTable DT = new DataTable();
+        private int IdWorker { get; set; }
+
+        public AddTasksForWorkerNew()
+        {
+            InitializeComponent();
+            CreateListView();
+        }
+
+        private async void AddTasksForWorkerNew_Load(object sender, EventArgs e)
+        {
+            await LoadWorkersAsync();
+            InitializeListView();
+            ResetLabels();
+        }
+
+        private async Task LoadWorkersAsync()
+        {
+            try
+            {
+                DataTable dtWorker = await _workService.GetAllWorkersAsync();
+                cmboxWorker.DataSource = dtWorker;
+                cmboxWorker.DisplayMember = "الأسم";
+                cmboxWorker.ValueMember = "الكود";
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error loading workers: {ex.Message}");
+            }
+        }
+
+        private void CreateListView()
+        {
+            DT.Columns.Add("رقم الطلب");
+            DT.Columns.Add("الخدمة المقدمة");
+            DT.Columns.Add("السعر");
+            DT.Columns.Add("الكمية");
+            DT.Columns.Add("اسم العميل");
+            DT.Columns.Add("كود الخدمة");
+            DT.Columns.Add("التاريخ");
+            dataGridView1.DataSource = DT;
+            dataGridView1.Columns[5].Visible = false;
+        }
+
+        private void ResetLabels()
+        {
+            lblNationalty.Text = "";
+            lblName.Text = "";
+            lblJob.Text = "";
+            lblCivil.Text = "";
+            lblPhone.Text = "";
+        }
+
+        private void AddServiceToList(DataRow serviceRow)
+        {
+            if (serviceRow == null) return;
+
+            int orderId = Convert.ToInt32(serviceRow["رقم الطلب"]);
+            if (DT.AsEnumerable().Any(row => row.Field<int>("رقم الطلب") == orderId))
+            {
+                MessageBox.Show("This service is already added.");
+                return;
+            }
+
+            DT.Rows.Add(serviceRow);
+            dataGridView1.DataSource = DT;
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                using (FrmChooseData frm = new FrmChooseData())
+                {
+                    frm.ShowDialog();
+                    if (frm.LoadData.Rows.Count > 0)
+                    {
+                        DataRow selectedRow = ((DataRowView)frm.Dgv_GetData.CurrentRow.DataBoundItem).Row;
+                        AddServiceToList(selectedRow);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error adding service: {ex.Message}");
+            }
+        }
+
+        private void cmboxWorker_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                if (cmboxWorker.SelectedValue != null)
+                {
+                    IdWorker = Convert.ToInt32(cmboxWorker.SelectedValue);
+                    DataRowView drv = (DataRowView)cmboxWorker.SelectedItem;
+                    lblNationalty.Text = drv["الجنسية"].ToString();
+                    lblName.Text = drv["الأسم"].ToString();
+                    lblJob.Text = drv["الوظيفة"].ToString();
+                    lblCivil.Text = drv["الهوية"].ToString();
+                    lblPhone.Text = drv["الهاتف"].ToString();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error selecting worker: {ex.Message}");
+            }
+        }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                foreach (DataGridViewRow row in dataGridView1.Rows)
+                {
+                    if (row.IsNewRow) continue;
+
+                    int idOrder = Convert.ToInt32(row.Cells["رقم الطلب"].Value);
+                    int qtyItem = Convert.ToInt32(row.Cells["الكمية"].Value);
+                    int proId = Convert.ToInt32(row.Cells["كود الخدمة"].Value);
+                    decimal amount = Convert.ToDecimal(row.Cells["السعر"].Value);
+
+                    Worker clsWorker = new Worker
+                    {
+                        ID = IdWorker,
+                        IdOrderDetails = idOrder,
+                        Qte = qtyItem,
+                        TransfarYN = false,
+                        RemarkTasks = "",
+                        IDProduct = proId,
+                        AmountTask = amount,
+                        DateExe = row.Cells["التاريخ"].Value.ToString()
+                    };
+
+                    if (IdWorker != 0 && idOrder != 0)
+                    {
+                        // if (clsWorker.AddTask())
+                        // {
+                        //     // Task added successfully
+                        // }
+                    }
+                    else
+                    {
+                        MessageBox.Show("من فضلك اكمل كل البيانات");
+                        cmboxWorker.Focus();
+                        return;
+                    }
+                }
+
+                MessageBox.Show($"تمت اضافة الخدمات لحساب العاملة {lblName.Text}");
+                DT.Clear();
+                dataGridView1.DataSource = DT;
+                InitializeListView();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error saving tasks: {ex.Message}");
+            }
+        }
+
+        private void حذفالخدمةToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (dataGridView1.CurrentRow != null)
+            {
+                dataGridView1.Rows.Remove(dataGridView1.CurrentRow);
+            }
+        }
+    }
+}

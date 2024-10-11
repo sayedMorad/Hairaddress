@@ -1,0 +1,153 @@
+using System;
+using System.Data;
+using System.Drawing;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using HairDresser.Classes;
+using HairDresser.Services;
+
+namespace UserControls
+{
+    public partial class QueryCounterWorker : UserControl
+    {
+        private DataTable _loadData;
+        private int _workerID;
+        private bool _isLoaded;
+        private int _year;
+        private readonly WorkerService _workerService;
+
+        public QueryCounterWorker()
+        {
+            InitializeComponent();
+            _workerService = new WorkerService(User.CurrentSqlConn);
+        }
+
+        private void btn_Close_Click(object sender, EventArgs e)
+        {
+            Dispose();
+        }
+
+        private async void LoadSupplierDataAsync()
+        {
+            var dt = await Task.Run(() => _workerService.GetAllWorkers());
+            cboworker.DataSource = dt;
+            cboworker.DisplayMember = "الأسم";
+            cboworker.ValueMember = "الكود";
+
+            var dr = dt.NewRow();
+            dr.ItemArray = new object[] { 0, "جميع العاملين" };
+            dt.Rows.InsertAt(dr, 0);
+            cboworker.SelectedIndex = 0;
+
+            LoadComboBox();
+        }
+
+        private void LoadComboBox()
+        {
+            var currentYear = DateTime.Now.Year;
+            const int yearRange = 50;
+            for (int i = 2015; i < currentYear + yearRange; i++)
+            {
+                comboBox1.Items.Add(i);
+            }
+            comboBox1.SelectedIndex = currentYear - 2015;
+        }
+
+        private async void LoadRequestedDataAsync()
+        {
+            imgLoading.Visible = true;
+
+            var clsQuery = new QueryAll();
+            _loadData = await Task.Run(() => clsQuery.GetTasksWorkerMonthly(_year, _workerID));
+
+            dgv_Data.Invoke((MethodInvoker)delegate
+            {
+                dgv_Data.DataSource = _loadData;
+                imgLoading.Visible = false;
+                CalculateTotal();
+            });
+        }
+
+        private void CalculateTotal()
+        {
+            if (!_loadData.Columns.Contains("Total_Amount"))
+            {
+                MessageBox.Show("The column 'Total_Amount' does not exist in the data.", "Column Not Found", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            decimal sum = 0;
+            int valueIndex = _loadData.Columns["Total_Amount"].Ordinal;
+
+            foreach (DataGridViewRow row in dgv_Data.Rows)
+            {
+                if (decimal.TryParse(row.Cells[valueIndex].Value?.ToString(), out decimal value))
+                {
+                    sum += value;
+                }
+            }
+
+            lblNo.Text = dgv_Data.Rows.Count.ToString();
+            lblValue.Text = sum.ToString();
+        }
+
+        private async void btnLoad_Click(object sender, EventArgs e)
+        {
+            if (int.TryParse(cboworker.SelectedValue.ToString(), out _workerID))
+            {
+                await LoadRequestedDataAsync();
+            }
+        }
+
+        private async void SendToExcelAsync()
+        {
+            var excel = new Excel();
+            await Task.Run(() => excel.ToExcel(dgv_Data.DataSource, 0));
+
+            imgLoading.Invoke((MethodInvoker)delegate
+            {
+                imgLoading.Visible = false;
+            });
+        }
+
+        private async void btnExcel_Click(object sender, EventArgs e)
+        {
+            imgLoading.Visible = true;
+            await SendToExcelAsync();
+        }
+
+        private void dgv_Data_ColumnAdded(object sender, DataGridViewColumnEventArgs e)
+        {
+            foreach (DataGridViewColumn col in dgv_Data.Columns)
+            {
+                col.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            }
+        }
+
+        private void ucSalesByDate_Load(object sender, EventArgs e)
+        {
+            LoadSupplierDataAsync();
+            _isLoaded = true;
+        }
+
+        private async void cboworker_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (!_isLoaded) return;
+
+            imgLoading.Visible = true;
+
+            if (int.TryParse(cboworker.SelectedValue.ToString(), out _workerID))
+            {
+                await LoadRequestedDataAsync();
+            }
+        }
+
+        private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (comboBox1.SelectedItem != null)
+            {
+                _year = Convert.ToInt32(comboBox1.SelectedItem);
+            }
+        }
+    }
+}
