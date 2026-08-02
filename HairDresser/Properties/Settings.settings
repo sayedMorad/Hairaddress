@@ -3,7 +3,7 @@
   <Profiles />
   <Settings>
     <Setting Name="Actavation" Type="System.Boolean" Scope="User">
-      <Value Profile="(Default)">True</Value>
+      <Value Profile="(Default)">False</Value>
     </Setting>
     <Setting Name="FristDate" Type="System.String" Scope="User">
       <Value Profile="(Default)">'01/01/0001'</Value>

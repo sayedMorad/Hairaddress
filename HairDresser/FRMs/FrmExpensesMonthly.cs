@@ -1,5 +1,6 @@
-﻿using CrystalDecisions.CrystalReports.Engine;
-using CrystalDecisions.Windows.Forms;
+﻿using FastReport;
+// أو إذا كنت تستخدم التصدير لـ PDF:
+using FastReport.Export.PdfSimple;
 using HairDresser.rpt;
 using System;
 using System.Collections.Generic;
@@ -80,56 +81,55 @@ namespace HairDresser.FRMs
 
         private void btnPrint_Click(object sender, EventArgs e)
         {
-            
-                try
+            try
+            {
+                this.Cursor = Cursors.WaitCursor;
+
+                // 1. جلب البيانات من الكلاس الخاص بك
+                DataTable dt = clsExp.GetExpensesForPriod(dTPFrom.Value, dTPTo.Value);
+
+                // 2. التحقق من وجود بيانات
+                if (dt == null || dt.Rows.Count == 0)
                 {
-                    this.Cursor = Cursors.WaitCursor;
-
-                    // إنشاء التقرير والنوافذ
-                    rpt.CryExpenses MyReport = new rpt.CryExpenses();
-                    rpt.FrmReportView frmCrystal = new rpt.FrmReportView();
-                    DS.ExpensesDs DsExpResours = new DS.ExpensesDs();
-
-                    // جلب البيانات
-                    DataTable dt = clsExp.GetExpensesForPriod(dTPFrom.Value, dTPTo.Value);
-
-                    if (dt == null || dt.Rows.Count == 0)
-                    {
-                        MessageBox.Show("لا توجد بيانات للطباعة في الفترة المحددة.", "تنبيه", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        return;
-                    }
-
-                    // استيراد البيانات إلى DataSet
-                    foreach (DataRow dr in dt.Rows)
-                    {
-                        DsExpResours.Tables["TExpenses"].ImportRow(dr);
-                    }
-
-                    // تخصيص النصوص في التقرير
-                    CrystalDecisions.CrystalReports.Engine.TextObject objTAmount =
-                        (TextObject)MyReport.ReportDefinition.Sections[2].ReportObjects["TxtFrom"];
-                    objTAmount.Text = "مصروفات الفترة من: " + dTPFrom.Value.ToShortDateString();
-
-                    CrystalDecisions.CrystalReports.Engine.TextObject objToDate =
-                        (TextObject)MyReport.ReportDefinition.Sections[2].ReportObjects["TxtTo"];
-                    objToDate.Text = "إلى: " + dTPTo.Value.ToShortDateString();
-
-                    // إعداد مصدر البيانات للتقرير
-                    MyReport.SetDataSource(DsExpResours);
-
-                    // عرض التقرير
-                    frmCrystal.cryRptVeiw.ReportSource = MyReport;
-                    frmCrystal.ShowDialog();
+                    MessageBox.Show("لا توجد بيانات للطباعة في الفترة المحددة.", "تنبيه", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
                 }
-                catch (Exception ex)
+
+                // 3. إنشاء كائن التقرير FastReport
+                using (Report report = new Report())
                 {
-                    MessageBox.Show("حدث خطأ أثناء طباعة التقرير: " + ex.Message, "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    // مسار ملف التقرير (.frx)
+                    string reportPath = @"D:\MyReportMM.frx";
+                    report.Load(reportPath);
+
+                    // 4. ربط البيانات
+                    report.RegisterData(dt, "TExpenses");
+
+                    // 5. تمرير النصوص والتواريخ للتقرير
+                    report.SetParameterValue("TxtFrom", "مصروفات الفترة من: " + dTPFrom.Value.ToShortDateString());
+                    report.SetParameterValue("TxtTo", "إلى: " + dTPTo.Value.ToShortDateString());
+
+                    // 6. تحضير التقرير
+                    report.Prepare();
+
+                    // 7. تصدير التقرير لملف PDF مؤقت وفتحه للمستخدم
+                    string tempPdfPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ExpensesReport.pdf");
+
+                    FastReport.Export.PdfSimple.PDFSimpleExport pdfExport = new FastReport.Export.PdfSimple.PDFSimpleExport();
+                    report.Export(pdfExport, tempPdfPath);
+
+                    // 8. فتح ملف الـ PDF تلقائياً (يعمل كمعاينة مريحة للعميل ويمكنه الطباعة منها مباشرة)
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(tempPdfPath) { UseShellExecute = true });
                 }
-                finally
-                {
-                    this.Cursor = Cursors.Default;
-                }
-            
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("حدث خطأ أثناء طباعة التقرير: " + ex.Message, "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                this.Cursor = Cursors.Default;
+            }
         }
 
         private void FrmExpensesMonthly_Load(object sender, EventArgs e)
